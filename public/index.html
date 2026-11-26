@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AgriTrack — Farmer Management System</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">🌾</span>
+        <div>
+          <h1>AgriTrack</h1>
+          <p class="subtitle">Farmer Management System</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span id="healthBadge" class="badge badge-neutral">Checking API...</span>
+        <button id="openAddBtn" class="btn btn-primary" type="button">+ Register Farmer</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <section class="stats-grid" aria-label="Farm Overview Statistics">
+      <article class="stat-card">
+        <span class="stat-label">Total Farmers</span>
+        <strong id="statTotalFarmers" class="stat-value">0</strong>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">Total Land Area</span>
+        <strong id="statTotalAcres" class="stat-value">0 ac</strong>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">Active / Harvesting</span>
+        <strong id="statActiveFarmers" class="stat-value">0</strong>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">Unique Crops</span>
+        <strong id="statUniqueCrops" class="stat-value">0</strong>
+      </article>
+    </section>
+
+    <section class="panel">
+      <div class="panel-header">
+        <h2>Registered Farmers</h2>
+        <div class="filters">
+          <input
+            id="searchInput"
+            type="search"
+            placeholder="Search name, village, phone, crop..."
+            aria-label="Search farmers"
+          />
+          <select id="cropFilter" aria-label="Filter by crop">
+            <option value="">All Crops</option>
+          </select>
+          <select id="statusFilter" aria-label="Filter by status">
+            <option value="">All Statuses</option>
+            <option value="Active">Active</option>
+            <option value="Harvesting">Harvesting</option>
+            <option value="Inactive">Inactive</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Farmer</th>
+              <th>Village / Location</th>
+              <th>Phone</th>
+              <th>Crop</th>
+              <th>Land (Acres)</th>
+              <th>Status</th>
+              <th class="actions-col">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="farmersTableBody">
+            <tr>
+              <td colspan="7" class="empty-state">Loading farmers...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="farmerDialog" class="modal">
+    <form id="farmerForm" method="dialog" class="modal-card">
+      <div class="modal-header">
+        <h3 id="dialogTitle">Register Farmer</h3>
+        <button id="closeDialogBtn" type="button" class="icon-btn" aria-label="Close modal">✕</button>
+      </div>
+
+      <input type="hidden" id="farmerId" />
+
+      <div class="form-grid">
+        <label>
+          Full Name
+          <input id="nameInput" type="text" required minlength="2" placeholder="e.g. Ramesh Patel" />
+        </label>
+        <label>
+          Village / Location
+          <input id="villageInput" type="text" required minlength="2" placeholder="e.g. Anand, Gujarat" />
+        </label>
+        <label>
+          Phone Number
+          <input id="phoneInput" type="tel" required minlength="5" placeholder="e.g. +91 98765 43210" />
+        </label>
+        <label>
+          Primary Crop
+          <input id="cropInput" type="text" required minlength="2" placeholder="e.g. Wheat, Rice, Cotton" />
+        </label>
+        <label>
+          Land Size (Acres)
+          <input id="landAcresInput" type="number" step="0.1" min="0.1" required placeholder="e.g. 12.5" />
+        </label>
+        <label>
+          Status
+          <select id="statusInput" required>
+            <option value="Active">Active</option>
+            <option value="Harvesting">Harvesting</option>
+            <option value="Inactive">Inactive</option>
+          </select>
+        </label>
+      </div>
+
+      <p id="formError" class="form-error" role="alert" hidden></p>
+
+      <div class="modal-footer">
+        <button id="cancelDialogBtn" type="button" class="btn btn-secondary">Cancel</button>
+        <button id="saveFarmerBtn" type="submit" class="btn btn-primary">Save Farmer</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

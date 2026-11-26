@@ -1,0 +1,34 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: farmer-app
+    restart: unless-stopped
+    environment:
+      - PORT=3000
+      - DATA_FILE=/app/data/farmers.json
+    volumes:
+      - farmer_data:/app/data
+    networks:
+      - farmer_net
+
+  nginx:
+    build:
+      context: .
+      dockerfile: nginx/Dockerfile
+    container_name: farmer-nginx
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    depends_on:
+      - app
+    networks:
+      - farmer_net
+
+volumes:
+  farmer_data:
+
+networks:
+  farmer_net:
+    driver: bridge

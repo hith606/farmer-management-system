@@ -1,0 +1,23 @@
+{
+  "name": "farmer-management-system",
+  "version": "1.0.0",
+  "description": "Simple Farmer Management System with Node.js, Nginx, Docker, Docker Compose, Shell Scripts, and Jenkins CI/CD",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "build": "node scripts/build.js",
+    "test": "node --test test/app.test.js"
+  },
+  "keywords": [
+    "farmer-management",
+    "nodejs",
+    "nginx",
+    "docker",
+    "jenkins",
+    "devops"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
