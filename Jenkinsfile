@@ -46,9 +46,9 @@ pipeline {
                 sh '''
                     chmod +x scripts/healthcheck.sh
                     if [ -f /.dockerenv ]; then
-                        ./scripts/healthcheck.sh "http://host.docker.internal:8080/api/health" 15 2
+                        ./scripts/healthcheck.sh "http://host.docker.internal:8090/api/health" 15 2
                     else
-                        ./scripts/healthcheck.sh "http://localhost:8080/api/health" 15 2
+                        ./scripts/healthcheck.sh "http://localhost:8090/api/health" 15 2
                     fi
                 '''
             }
@@ -57,7 +57,7 @@ pipeline {
 
     post {
         success {
-            echo "Pipeline succeeded! Farmer Management System is live on http://localhost:8080"
+            echo "Pipeline succeeded! Farmer Management System is live on http://localhost:8090"
         }
         failure {
             echo "Pipeline failed. Check console output for errors."

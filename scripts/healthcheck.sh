@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-URL="${1:-http://localhost:8080/api/health}"
+URL="${1:-http://localhost:8090/api/health}"
 MAX_RETRIES="${2:-15}"
 SLEEP_SECONDS="${3:-2}"
 

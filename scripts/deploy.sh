@@ -22,4 +22,4 @@ $COMPOSE_CMD up -d --build --remove-orphans
 echo "==> Current container status:"
 $COMPOSE_CMD ps
 
-echo "==> Deployment complete. App available at http://localhost:8080"
+echo "==> Deployment complete. App available at http://localhost:8090"

@@ -52,8 +52,8 @@ Make sure **Docker Desktop** is open and running.
 docker compose up -d --build
 ```
 
-- Web App (via Nginx reverse proxy): `http://localhost:8080`
-- API Health Check: `http://localhost:8080/api/health`
+- Web App (via Nginx reverse proxy): `http://localhost:8090`
+- API Health Check: `http://localhost:8090/api/health`
 - Stop containers: `docker compose down`
 
 Or use the shell automation scripts (in Git Bash / WSL / Linux):
@@ -61,7 +61,7 @@ Or use the shell automation scripts (in Git Bash / WSL / Linux):
 ```bash
 chmod +x scripts/*.sh
 ./scripts/deploy.sh
-./scripts/healthcheck.sh http://localhost:8080/api/health
+./scripts/healthcheck.sh http://localhost:8090/api/health
 ./scripts/backup.sh
 ```
 
@@ -119,4 +119,4 @@ This builds `Dockerfile.jenkins` (Jenkins LTS + Node.js 22 + Docker CLI + Docker
 ### Step D: Verify Automatic Deployment
 
 - Jenkins will run: `Checkout -> Build -> Test -> Docker Build & Deploy -> Health Check`.
-- Once green, open `http://localhost:8080` to view the live Nginx-proxied Farmer Management System!
+- Once green, open `http://localhost:8090` to view the live Nginx-proxied Farmer Management System!

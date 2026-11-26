@@ -19,3 +19,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     docker-compose-plugin \
     nodejs \
   && rm -rf /var/lib/apt/lists/*
+
+# Pre-install Git and Pipeline plugins
+RUN jenkins-plugin-cli --plugins git workflow-aggregator
+
+# Auto-create admin account and connect the GitHub Jenkinsfile pipeline
+COPY jenkins/init.groovy /usr/share/jenkins/ref/init.groovy.d/init.groovy
