@@ -7,95 +7,210 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <header class="topbar">
-    <div class="container topbar-inner">
-      <div class="brand">
+  <!-- Login & Registration View -->
+  <section id="authView" class="auth-shell">
+    <div class="auth-card">
+      <div class="auth-brand">
         <span class="brand-icon" aria-hidden="true">🌾</span>
         <div>
           <h1>AgriTrack</h1>
-          <p class="subtitle">Farmer Management System</p>
+          <p class="subtitle">Smart Farmer &amp; Crop Management</p>
         </div>
       </div>
-      <div class="header-actions">
-        <span id="healthBadge" class="badge badge-neutral">Checking API...</span>
-        <button id="openAddBtn" class="btn btn-primary" type="button">+ Register Farmer</button>
+
+      <div class="auth-tabs" role="tablist">
+        <button id="loginModeBtn" class="auth-tab active" type="button">Sign In</button>
+        <button id="registerModeBtn" class="auth-tab" type="button">Create Account</button>
+      </div>
+
+      <form id="authForm" class="auth-form">
+        <label id="authNameGroup" hidden>
+          Full Name
+          <input id="authNameInput" type="text" placeholder="e.g. Priya Verma" />
+        </label>
+        <label>
+          Email Address
+          <input id="authEmailInput" type="email" required value="admin@agritrack.local" placeholder="manager@agritrack.local" />
+        </label>
+        <label>
+          Password
+          <input id="authPasswordInput" type="password" required value="farm123" minlength="6" placeholder="Minimum 6 characters" />
+        </label>
+
+        <p id="authError" class="form-error" role="alert" hidden></p>
+
+        <button id="authSubmitBtn" type="submit" class="btn btn-primary btn-full">Sign In to Farm Portal</button>
+      </form>
+
+      <div class="demo-hint">
+        Demo Manager: <code>admin@agritrack.local</code> / <code>farm123</code>
       </div>
     </div>
-  </header>
+  </section>
 
-  <main class="container main-content">
-    <section class="stats-grid" aria-label="Farm Overview Statistics">
-      <article class="stat-card">
-        <span class="stat-label">Total Farmers</span>
-        <strong id="statTotalFarmers" class="stat-value">0</strong>
-      </article>
-      <article class="stat-card">
-        <span class="stat-label">Total Land Area</span>
-        <strong id="statTotalAcres" class="stat-value">0 ac</strong>
-      </article>
-      <article class="stat-card">
-        <span class="stat-label">Active / Harvesting</span>
-        <strong id="statActiveFarmers" class="stat-value">0</strong>
-      </article>
-      <article class="stat-card">
-        <span class="stat-label">Unique Crops</span>
-        <strong id="statUniqueCrops" class="stat-value">0</strong>
-      </article>
-    </section>
-
-    <section class="panel">
-      <div class="panel-header">
-        <h2>Registered Farmers</h2>
-        <div class="filters">
-          <input
-            id="searchInput"
-            type="search"
-            placeholder="Search name, village, phone, crop..."
-            aria-label="Search farmers"
-          />
-          <select id="cropFilter" aria-label="Filter by crop">
-            <option value="">All Crops</option>
-          </select>
-          <select id="statusFilter" aria-label="Filter by status">
-            <option value="">All Statuses</option>
-            <option value="Active">Active</option>
-            <option value="Harvesting">Harvesting</option>
-            <option value="Inactive">Inactive</option>
-          </select>
+  <!-- Main Authenticated App View -->
+  <div id="appView" hidden>
+    <header class="topbar">
+      <div class="container topbar-inner">
+        <div class="brand">
+          <span class="brand-icon" aria-hidden="true">🌾</span>
+          <div>
+            <h1>AgriTrack</h1>
+            <p class="subtitle">Farmer Management System</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <span id="healthBadge" class="badge badge-neutral">Checking API...</span>
+          <span id="userBadge" class="user-pill">Farm Manager</span>
+          <button id="logoutBtn" class="btn btn-secondary btn-sm" type="button">Logout</button>
         </div>
       </div>
+    </header>
 
-      <div class="table-wrapper">
-        <table>
-          <thead>
-            <tr>
-              <th>Farmer</th>
-              <th>Village / Location</th>
-              <th>Phone</th>
-              <th>Crop</th>
-              <th>Land (Acres)</th>
-              <th>Status</th>
-              <th class="actions-col">Actions</th>
-            </tr>
-          </thead>
-          <tbody id="farmersTableBody">
-            <tr>
-              <td colspan="7" class="empty-state">Loading farmers...</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </section>
-  </main>
+    <main class="container main-content">
+      <section class="stats-grid" aria-label="Farm Overview Statistics">
+        <article class="stat-card">
+          <span class="stat-label">Total Farmers</span>
+          <strong id="statTotalFarmers" class="stat-value">0</strong>
+        </article>
+        <article class="stat-card">
+          <span class="stat-label">Total Land Area</span>
+          <strong id="statTotalAcres" class="stat-value">0 ac</strong>
+        </article>
+        <article class="stat-card">
+          <span class="stat-label">Active Crop Cycles</span>
+          <strong id="statCropCycles" class="stat-value">0</strong>
+        </article>
+        <article class="stat-card">
+          <span class="stat-label">Pending Farm Tasks</span>
+          <strong id="statPendingTasks" class="stat-value">0</strong>
+        </article>
+        <article class="stat-card">
+          <span class="stat-label">Unique Crops</span>
+          <strong id="statUniqueCrops" class="stat-value">0</strong>
+        </article>
+      </section>
 
+      <nav class="nav-tabs" aria-label="Dashboard Sections">
+        <button class="nav-tab active" type="button" data-tab="farmers">👨‍🌾 Farmers</button>
+        <button class="nav-tab" type="button" data-tab="crops">🌱 Crop Cycles</button>
+        <button class="nav-tab" type="button" data-tab="tasks">✅ Farm Tasks</button>
+      </nav>
+
+      <!-- Farmers Tab -->
+      <section id="tabFarmers" class="panel">
+        <div class="panel-header">
+          <h2>Registered Farmers</h2>
+          <div class="filters">
+            <input
+              id="searchInput"
+              type="search"
+              placeholder="Search name, village, phone, crop..."
+              aria-label="Search farmers"
+            />
+            <select id="cropFilter" aria-label="Filter by crop">
+              <option value="">All Crops</option>
+            </select>
+            <select id="statusFilter" aria-label="Filter by status">
+              <option value="">All Statuses</option>
+              <option value="Active">Active</option>
+              <option value="Harvesting">Harvesting</option>
+              <option value="Inactive">Inactive</option>
+            </select>
+            <button id="exportCsvBtn" class="btn btn-secondary" type="button">Export CSV</button>
+            <button id="openAddBtn" class="btn btn-primary" type="button">+ Register Farmer</button>
+          </div>
+        </div>
+
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Farmer</th>
+                <th>Village / Location</th>
+                <th>Phone</th>
+                <th>Crop</th>
+                <th>Land (Acres)</th>
+                <th>Status</th>
+                <th class="actions-col">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="farmersTableBody">
+              <tr>
+                <td colspan="7" class="empty-state">Loading farmers...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Crop Cycles Tab -->
+      <section id="tabCrops" class="panel" hidden>
+        <div class="panel-header">
+          <h2>Crop &amp; Season Tracker</h2>
+          <button id="openCropBtn" class="btn btn-primary" type="button">+ Add Crop Cycle</button>
+        </div>
+
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Crop Variety</th>
+                <th>Farmer</th>
+                <th>Season</th>
+                <th>Irrigation</th>
+                <th>Expected Yield</th>
+                <th>Planted</th>
+                <th>Growth Stage</th>
+                <th class="actions-col">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="cropsTableBody">
+              <tr>
+                <td colspan="8" class="empty-state">Loading crop cycles...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Farm Tasks Tab -->
+      <section id="tabTasks" class="panel" hidden>
+        <div class="panel-header">
+          <h2>Daily Farm Tasks &amp; Reminders</h2>
+          <button id="openTaskBtn" class="btn btn-primary" type="button">+ Add Farm Task</button>
+        </div>
+
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Done</th>
+                <th>Task</th>
+                <th>Assigned Farmer</th>
+                <th>Priority</th>
+                <th>Due Date</th>
+                <th class="actions-col">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="tasksTableBody">
+              <tr>
+                <td colspan="6" class="empty-state">Loading farm tasks...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Register / Edit Farmer Modal -->
   <dialog id="farmerDialog" class="modal">
     <form id="farmerForm" method="dialog" class="modal-card">
       <div class="modal-header">
         <h3 id="dialogTitle">Register Farmer</h3>
         <button id="closeDialogBtn" type="button" class="icon-btn" aria-label="Close modal">✕</button>
       </div>
-
-      <input type="hidden" id="farmerId" />
 
       <div class="form-grid">
         <label>
@@ -133,6 +248,99 @@
       <div class="modal-footer">
         <button id="cancelDialogBtn" type="button" class="btn btn-secondary">Cancel</button>
         <button id="saveFarmerBtn" type="submit" class="btn btn-primary">Save Farmer</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Add Crop Cycle Modal -->
+  <dialog id="cropDialog" class="modal">
+    <form id="cropForm" method="dialog" class="modal-card">
+      <div class="modal-header">
+        <h3>Add Crop Cycle</h3>
+        <button id="closeCropBtn" type="button" class="icon-btn" aria-label="Close modal">✕</button>
+      </div>
+
+      <div class="form-grid">
+        <label>
+          Crop Variety
+          <input id="cropNameInput" type="text" required minlength="2" placeholder="e.g. Mustard (RH-749)" />
+        </label>
+        <label>
+          Farmer Name
+          <input id="cropFarmerInput" type="text" required minlength="2" placeholder="e.g. Ramesh Patel" />
+        </label>
+        <label>
+          Season
+          <select id="cropSeasonInput">
+            <option value="Kharif">Kharif</option>
+            <option value="Rabi">Rabi</option>
+            <option value="Zaid">Zaid</option>
+          </select>
+        </label>
+        <label>
+          Irrigation Type
+          <select id="cropIrrigationInput">
+            <option value="Drip">Drip</option>
+            <option value="Sprinkler">Sprinkler</option>
+            <option value="Canal">Canal</option>
+            <option value="Rain-fed">Rain-fed</option>
+          </select>
+        </label>
+        <label>
+          Expected Yield (Tons)
+          <input id="cropYieldInput" type="number" step="0.1" min="0.1" required placeholder="e.g. 4.5" />
+        </label>
+        <label>
+          Planting Date
+          <input id="cropDateInput" type="date" required />
+        </label>
+      </div>
+
+      <p id="cropError" class="form-error" role="alert" hidden></p>
+
+      <div class="modal-footer">
+        <button id="cancelCropBtn" type="button" class="btn btn-secondary">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Crop Cycle</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Add Farm Task Modal -->
+  <dialog id="taskDialog" class="modal">
+    <form id="taskForm" method="dialog" class="modal-card">
+      <div class="modal-header">
+        <h3>Add Farm Task</h3>
+        <button id="closeTaskBtn" type="button" class="icon-btn" aria-label="Close modal">✕</button>
+      </div>
+
+      <div class="form-grid">
+        <label class="full-span">
+          Task Description
+          <input id="taskTitleInput" type="text" required minlength="3" placeholder="e.g. Apply organic compost in Plot B" />
+        </label>
+        <label>
+          Assigned Farmer
+          <input id="taskFarmerInput" type="text" required minlength="2" placeholder="e.g. Lakshmi Devi" />
+        </label>
+        <label>
+          Priority
+          <select id="taskPriorityInput">
+            <option value="High">High</option>
+            <option value="Medium" selected>Medium</option>
+            <option value="Low">Low</option>
+          </select>
+        </label>
+        <label>
+          Due Date
+          <input id="taskDueInput" type="date" required />
+        </label>
+      </div>
+
+      <p id="taskError" class="form-error" role="alert" hidden></p>
+
+      <div class="modal-footer">
+        <button id="cancelTaskBtn" type="button" class="btn btn-secondary">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Task</button>
       </div>
     </form>
   </dialog>

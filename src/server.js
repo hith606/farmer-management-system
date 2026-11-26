@@ -2,6 +2,8 @@ const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');
 const { FarmerStore } = require('./store');
+const { AuthStore } = require('./auth');
+const { FarmOperationsStore } = require('./farmStore');
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -50,6 +52,14 @@ function readRequestBody(req) {
   });
 }
 
+function extractBearerToken(req) {
+  const header = req.headers.authorization || '';
+  if (header.startsWith('Bearer ')) {
+    return header.slice(7).trim();
+  }
+  return '';
+}
+
 function serveStaticFile(res, publicDir, requestPath) {
   const safePath = path.normalize(requestPath === '/' ? '/index.html' : requestPath).replace(/^(\.\.[/\\])+/, '');
   const filePath = path.join(publicDir, safePath);
@@ -74,18 +84,24 @@ function serveStaticFile(res, publicDir, requestPath) {
  */
 function createRequestHandler(options = {}) {
   const dataFile = options.dataFile || process.env.DATA_FILE || path.join(__dirname, '..', 'data', 'farmers.json');
+  const dataDir = path.dirname(dataFile);
   const publicDir = options.publicDir || path.join(__dirname, '..', 'public');
+
   const store = new FarmerStore(dataFile);
+  const auth = new AuthStore(path.join(dataDir, 'users.json'));
+  const farmOps = new FarmOperationsStore(
+    path.join(dataDir, 'crops.json'),
+    path.join(dataDir, 'tasks.json')
+  );
 
   return async (req, res) => {
     const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
     const pathname = url.pathname;
     const method = req.method.toUpperCase();
 
-    // Allow CORS for local dev flexibility
     res.setHeader('Access-Control-Allow-Origin', '*');
-    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
-    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
 
     if (method === 'OPTIONS') {
       res.writeHead(204);
@@ -94,6 +110,7 @@ function createRequestHandler(options = {}) {
     }
 
     try {
+      // Public health endpoint for Nginx, Docker, and Jenkins
       if (pathname === '/api/health' && method === 'GET') {
         sendJson(res, 200, {
           status: 'ok',
@@ -103,8 +120,52 @@ function createRequestHandler(options = {}) {
         return;
       }
 
+      // Auth endpoints
+      if (pathname === '/api/auth/login' && method === 'POST') {
+        const body = await readRequestBody(req);
+        sendJson(res, 200, auth.login(body));
+        return;
+      }
+
+      if (pathname === '/api/auth/register' && method === 'POST') {
+        const body = await readRequestBody(req);
+        sendJson(res, 201, auth.register(body));
+        return;
+      }
+
+      if (pathname === '/api/auth/logout' && method === 'POST') {
+        auth.logout(extractBearerToken(req));
+        sendJson(res, 200, { loggedOut: true });
+        return;
+      }
+
+      if (pathname === '/api/auth/me' && method === 'GET') {
+        const session = auth.getSession(extractBearerToken(req));
+        if (!session) {
+          sendJson(res, 401, { error: 'Authentication required' });
+          return;
+        }
+        sendJson(res, 200, { user: session });
+        return;
+      }
+
+      // Require authenticated session for protected API routes
+      if (pathname.startsWith('/api/')) {
+        const session = auth.getSession(extractBearerToken(req));
+        if (!session) {
+          sendJson(res, 401, { error: 'Authentication required. Please log in.' });
+          return;
+        }
+      }
+
       if (pathname === '/api/stats' && method === 'GET') {
-        sendJson(res, 200, store.stats());
+        const crops = farmOps.listCrops();
+        const tasks = farmOps.listTasks();
+        sendJson(res, 200, {
+          ...store.stats(),
+          activeCropCycles: crops.filter((c) => c.stage !== 'Harvested').length,
+          pendingTasks: tasks.filter((t) => !t.completed).length
+        });
         return;
       }
 
@@ -120,44 +181,78 @@ function createRequestHandler(options = {}) {
 
       if (pathname === '/api/farmers' && method === 'POST') {
         const body = await readRequestBody(req);
-        const created = store.create(body);
-        sendJson(res, 201, created);
+        sendJson(res, 201, store.create(body));
         return;
       }
 
       const farmerMatch = pathname.match(/^\/api\/farmers\/([a-zA-Z0-9_-]+)$/);
       if (farmerMatch) {
         const id = farmerMatch[1];
-
         if (method === 'GET') {
           const farmer = store.getById(id);
-          if (!farmer) {
-            sendJson(res, 404, { error: 'Farmer not found' });
-            return;
-          }
-          sendJson(res, 200, farmer);
-          return;
+          if (!farmer) return sendJson(res, 404, { error: 'Farmer not found' });
+          return sendJson(res, 200, farmer);
         }
-
         if (method === 'PUT') {
           const body = await readRequestBody(req);
           const updated = store.update(id, body);
-          if (!updated) {
-            sendJson(res, 404, { error: 'Farmer not found' });
-            return;
-          }
-          sendJson(res, 200, updated);
-          return;
+          if (!updated) return sendJson(res, 404, { error: 'Farmer not found' });
+          return sendJson(res, 200, updated);
         }
-
         if (method === 'DELETE') {
           const deleted = store.remove(id);
-          if (!deleted) {
-            sendJson(res, 404, { error: 'Farmer not found' });
-            return;
-          }
-          sendJson(res, 200, { deleted: true, id });
-          return;
+          if (!deleted) return sendJson(res, 404, { error: 'Farmer not found' });
+          return sendJson(res, 200, { deleted: true, id });
+        }
+      }
+
+      // Crop Cycles endpoints
+      if (pathname === '/api/crops' && method === 'GET') {
+        const crops = farmOps.listCrops();
+        return sendJson(res, 200, { crops, count: crops.length });
+      }
+      if (pathname === '/api/crops' && method === 'POST') {
+        const body = await readRequestBody(req);
+        return sendJson(res, 201, farmOps.createCrop(body));
+      }
+      const cropMatch = pathname.match(/^\/api\/crops\/([a-zA-Z0-9_-]+)$/);
+      if (cropMatch) {
+        const id = cropMatch[1];
+        if (method === 'PATCH' || method === 'PUT') {
+          const body = await readRequestBody(req);
+          const updated = farmOps.updateCrop(id, body);
+          if (!updated) return sendJson(res, 404, { error: 'Crop cycle not found' });
+          return sendJson(res, 200, updated);
+        }
+        if (method === 'DELETE') {
+          const deleted = farmOps.removeCrop(id);
+          if (!deleted) return sendJson(res, 404, { error: 'Crop cycle not found' });
+          return sendJson(res, 200, { deleted: true, id });
+        }
+      }
+
+      // Farm Tasks endpoints
+      if (pathname === '/api/tasks' && method === 'GET') {
+        const tasks = farmOps.listTasks();
+        return sendJson(res, 200, { tasks, count: tasks.length });
+      }
+      if (pathname === '/api/tasks' && method === 'POST') {
+        const body = await readRequestBody(req);
+        return sendJson(res, 201, farmOps.createTask(body));
+      }
+      const taskMatch = pathname.match(/^\/api\/tasks\/([a-zA-Z0-9_-]+)$/);
+      if (taskMatch) {
+        const id = taskMatch[1];
+        if (method === 'PATCH' || method === 'PUT') {
+          const body = await readRequestBody(req);
+          const updated = farmOps.toggleTask(id, body.completed);
+          if (!updated) return sendJson(res, 404, { error: 'Task not found' });
+          return sendJson(res, 200, updated);
+        }
+        if (method === 'DELETE') {
+          const deleted = farmOps.removeTask(id);
+          if (!deleted) return sendJson(res, 404, { error: 'Task not found' });
+          return sendJson(res, 200, { deleted: true, id });
         }
       }
 

@@ -22,6 +22,10 @@
   padding: 0;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 body {
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   background: var(--bg);
@@ -29,8 +33,99 @@ body {
   line-height: 1.5;
 }
 
+/* Auth / Login Screen */
+.auth-shell {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: linear-gradient(145deg, #eaf4ec 0%, #f4f7f2 55%, #e3efe6 100%);
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 420px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 28px;
+  box-shadow: 0 18px 40px rgba(27, 42, 30, 0.1);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.auth-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  background: var(--surface-alt);
+  padding: 4px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+}
+
+.auth-tab {
+  border: none;
+  background: transparent;
+  padding: 8px;
+  border-radius: 7px;
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.auth-tab.active {
+  background: var(--surface);
+  color: var(--primary);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.auth-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.btn-full {
+  width: 100%;
+  padding: 11px 16px;
+}
+
+.demo-hint {
+  text-align: center;
+  font-size: 0.82rem;
+  color: var(--muted);
+  background: var(--surface-alt);
+  padding: 9px 12px;
+  border-radius: 8px;
+  border: 1px dashed var(--border);
+}
+
+.demo-hint code {
+  color: var(--primary);
+  font-weight: 600;
+}
+
+/* Dashboard Layout */
 .container {
-  max-width: 1120px;
+  max-width: 1160px;
   margin: 0 auto;
   padding: 0 20px;
 }
@@ -82,7 +177,18 @@ body {
 .header-actions {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.user-pill {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text);
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  padding: 5px 12px;
+  border-radius: 999px;
 }
 
 .main-content {
@@ -90,20 +196,20 @@ body {
   padding-bottom: 48px;
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 20px;
 }
 
 .stats-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 14px;
 }
 
 .stat-card {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 18px 20px;
+  padding: 16px 18px;
   box-shadow: var(--shadow);
   display: flex;
   flex-direction: column;
@@ -111,15 +217,38 @@ body {
 }
 
 .stat-label {
-  font-size: 0.85rem;
+  font-size: 0.84rem;
   color: var(--muted);
   font-weight: 500;
 }
 
 .stat-value {
-  font-size: 1.75rem;
+  font-size: 1.65rem;
   font-weight: 700;
   color: var(--primary);
+}
+
+.nav-tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.nav-tab {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  padding: 9px 16px;
+  border-radius: 10px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.nav-tab.active {
+  background: var(--primary);
+  color: #fff;
+  border-color: var(--primary);
 }
 
 .panel {
@@ -201,6 +330,16 @@ tbody tr:hover {
   white-space: nowrap;
 }
 
+.task-done {
+  text-decoration: line-through;
+  color: var(--muted);
+}
+
+.stage-select {
+  padding: 5px 8px;
+  font-size: 0.84rem;
+}
+
 .btn {
   border: none;
   border-radius: 8px;
@@ -257,18 +396,21 @@ tbody tr:hover {
 }
 
 .badge-active,
-.badge-ok {
+.badge-ok,
+.badge-low {
   background: var(--success-bg);
   color: var(--primary);
 }
 
-.badge-harvesting {
+.badge-harvesting,
+.badge-medium {
   background: var(--warning-bg);
   color: var(--warning);
 }
 
 .badge-inactive,
-.badge-error {
+.badge-error,
+.badge-high {
   background: var(--danger-bg);
   color: var(--danger);
 }
@@ -333,6 +475,10 @@ tbody tr:hover {
   font-size: 0.85rem;
   font-weight: 600;
   color: var(--muted);
+}
+
+.full-span {
+  grid-column: 1 / -1;
 }
 
 .form-error {
