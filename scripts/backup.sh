@@ -7,8 +7,8 @@ TARGET_FILE="$BACKUP_DIR/farmers_${TIMESTAMP}.json"
 
 mkdir -p "$BACKUP_DIR"
 
-if docker ps --format '{{.Names}}' | grep -q '^farmer-app$'; then
-  docker cp farmer-app:/app/data/farmers.json "$TARGET_FILE"
+if docker ps --format '{{.Names}}' | grep -q '^agritrack-farmer-app$'; then
+  docker cp agritrack-farmer-app:/app/data/farmers.json "$TARGET_FILE"
   echo "Backed up container data to $TARGET_FILE"
 elif [ -f "./data/farmers.json" ]; then
   cp "./data/farmers.json" "$TARGET_FILE"

@@ -3,7 +3,7 @@ pipeline {
 
     environment {
         APP_NAME             = 'farmer-management-system'
-        COMPOSE_PROJECT_NAME = 'devops'
+        COMPOSE_PROJECT_NAME = 'agritrack-fms'
     }
 
     stages {

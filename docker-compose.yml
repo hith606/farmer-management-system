@@ -1,9 +1,11 @@
+name: agritrack-fms
+
 services:
   app:
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: farmer-app
+    container_name: agritrack-farmer-app
     restart: unless-stopped
     environment:
       - PORT=3000
@@ -17,7 +19,7 @@ services:
     build:
       context: .
       dockerfile: nginx/Dockerfile
-    container_name: farmer-nginx
+    container_name: agritrack-farmer-nginx
     restart: unless-stopped
     ports:
       - "8090:80"
