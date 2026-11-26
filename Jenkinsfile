@@ -2,7 +2,8 @@ pipeline {
     agent any
 
     environment {
-        APP_NAME = 'farmer-management-system'
+        APP_NAME             = 'farmer-management-system'
+        COMPOSE_PROJECT_NAME = 'devops'
     }
 
     stages {
